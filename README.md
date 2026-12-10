@@ -102,3 +102,7 @@ Requires Go 1.27+. In this folder:
 ```
 go build -trimpath -ldflags "-H windowsgui -s -w" -o NetPulse.exe .
 ```
+
+## License
+
+[MIT](LICENSE)
