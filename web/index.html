@@ -1,0 +1,739 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetPulse</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2312b76a'/%3E%3Cpath d='M5 17h6l3-9 4 16 3-9h6' fill='none' stroke='white' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --panel2:#f9fafb; --line:#e4e7ec; --text:#101828; --muted:#667085; --faint:#98a2b3;
+  --accent:#2563eb; --accent-weak:#eff4ff;
+  --ok:#12b76a; --warn:#f59e0b; --bad:#ef4444; --down:#b42318; --unknown:#98a2b3; --off:#d0d5dd;
+  --ok-weak:#ecfdf3; --warn-weak:#fffaeb; --bad-weak:#fef3f2;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c111d; --panel:#161b26; --panel2:#1b2130; --line:#2a3242; --text:#e8ecf3; --muted:#94a3b8; --faint:#667085;
+    --accent:#60a5fa; --accent-weak:#172554;
+    --ok:#32d583; --warn:#fdb022; --bad:#f97066; --down:#f04438; --unknown:#667085; --off:#344054;
+    --ok-weak:#053321; --warn-weak:#4e1d09; --bad-weak:#55160c;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c111d; --panel:#161b26; --panel2:#1b2130; --line:#2a3242; --text:#e8ecf3; --muted:#94a3b8; --faint:#667085;
+  --accent:#60a5fa; --accent-weak:#172554;
+  --ok:#32d583; --warn:#fdb022; --bad:#f97066; --down:#f04438; --unknown:#667085; --off:#344054;
+  --ok-weak:#053321; --warn-weak:#4e1d09; --bad-weak:#55160c;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
+body{min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px 48px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.hbar{max-width:1320px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;font-size:16px;letter-spacing:-.01em}
+.brand svg{width:26px;height:26px}
+.netchip{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.netchip b{color:var(--text);font-weight:600}
+.netchip .edit{border:0;background:none;color:var(--accent);cursor:pointer;padding:0 2px;font-size:12px}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;cursor:pointer;box-shadow:var(--shadow);white-space:nowrap}
+.btn:hover{border-color:var(--faint)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.small{padding:3px 9px;font-size:12.5px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.danger{color:var(--bad)}
+nav.tabs{max-width:1320px;margin:0 auto;padding:0 16px;display:flex;gap:2px;overflow-x:auto}
+nav.tabs a{padding:9px 14px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+nav.tabs a.on{color:var(--text);border-bottom-color:var(--accent)}
+.hero{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);display:flex;gap:16px;align-items:flex-start;border-left:6px solid var(--unknown)}
+.hero.ok{border-left-color:var(--ok)}.hero.warn{border-left-color:var(--warn)}.hero.bad{border-left-color:var(--bad)}.hero.down{border-left-color:var(--down)}
+.hero h1{margin:0;font-size:22px;letter-spacing:-.02em;font-weight:650}
+.hero p{margin:6px 0 0;color:var(--muted);max-width:980px}
+.hero ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.badge.ok{background:var(--ok-weak);color:var(--ok);border-color:transparent}
+.badge.warn{background:var(--warn-weak);color:var(--warn);border-color:transparent}
+.badge.bad,.badge.down{background:var(--bad-weak);color:var(--bad);border-color:transparent}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--unknown);display:inline-block;flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.down{background:var(--down)}.dot.off{background:var(--off)}
+.pulse{width:14px;height:14px;margin-top:8px}
+.path{margin-top:14px;display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:2px 0 6px}
+.node{flex:1 0 108px;min-width:108px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative;cursor:pointer;box-shadow:var(--shadow)}
+.node:hover{border-color:var(--faint)}
+.node .t{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.node .v{font-size:19px;font-weight:650;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.node .s{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.node.warn{border-color:var(--warn)}.node.bad,.node.down{border-color:var(--bad)}
+.arrow{flex:none;width:16px;display:flex;align-items:center;justify-content:center;color:var(--faint)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);min-width:0}
+.card h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;display:flex;gap:6px;align-items:center}
+.card .big{font-size:18px;font-weight:650;letter-spacing:-.01em}
+.card .sub{color:var(--muted);font-size:12.5px;margin-top:3px;overflow-wrap:anywhere}
+.group{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.ghead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+.ghead h3{margin:0;font-size:14.5px;font-weight:650}
+.ghead .meta{color:var(--muted);font-size:12.5px}
+.ghead .sum{color:var(--muted);font-size:12.5px;flex-basis:100%;margin-left:20px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+td .host{color:var(--faint);font-size:12px}
+tr.trow{cursor:pointer}
+tr.trow:hover td{background:var(--panel2)}
+tr.off td{opacity:.5}
+.detail{color:var(--muted);font-size:12px;max-width:340px;overflow:hidden;text-overflow:ellipsis}
+.warnc{color:var(--warn)}.badc{color:var(--bad)}.okc{color:var(--ok)}.mutedc{color:var(--muted)}
+svg.spark{display:block}
+.section-title{margin:22px 0 8px;font-size:15px;font-weight:650}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;margin-top:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 10px;cursor:pointer;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{border-color:var(--accent);background:var(--accent-weak)}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:5px 11px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:#fff}
+.chartbox{position:relative;margin-top:10px}
+canvas{display:block;width:100%}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);display:none;z-index:5;min-width:160px}
+.ev{display:flex;gap:12px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0}
+.ev .when{color:var(--muted);font-size:12px;width:118px;flex:none;font-variant-numeric:tabular-nums}
+.ev .ttl{font-weight:600}
+.ev .det{color:var(--muted);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.aspath{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}
+.aspath span{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12px}
+.grade{font-size:44px;font-weight:700;letter-spacing:-.03em}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 26px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.field label{color:var(--text)}
+.field small{display:block;color:var(--muted);font-size:11.5px}
+.field input[type=number]{width:84px}
+.field input[type=text],.field input[type=time]{width:120px}
+input[type=text],input[type=number],input[type=time],select{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 7px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.switch{position:relative;width:36px;height:20px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;background:var(--off);border-radius:999px;cursor:pointer;transition:.15s}
+.switch span:before{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.switch input:checked+span{background:var(--accent)}
+.switch input:checked+span:before{transform:translateX(16px)}
+.settings h3{margin:0 0 6px;font-size:15px}
+.settings .help{color:var(--muted);font-size:12.5px;margin:0 0 8px}
+.ttable input[type=text]{width:100%;min-width:140px}
+.ttable td{padding:5px 6px}
+.savebar{position:sticky;bottom:0;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:10;flex-wrap:wrap}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--text);color:var(--bg);padding:9px 14px;border-radius:8px;display:none;z-index:50;max-width:420px}
+.empty{color:var(--muted);padding:18px 4px}
+.hidden{display:none!important}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px}
+.kv div:nth-child(odd){color:var(--muted)}
+.progress{height:8px;border-radius:999px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+.progress div{height:100%;background:var(--accent);width:0;transition:width .25s}
+@media (max-width:640px){
+  .hero{padding:14px}
+  .hero h1{font-size:18px}
+  .ev .when{width:84px}
+  .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle id="brandDot" cx="16" cy="16" r="15" fill="var(--unknown)"/><path d="M5 17h6l3-9 4 16 3-9h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      NetPulse
+    </div>
+    <div class="netchip" id="netchip"></div>
+    <div class="spacer"></div>
+    <button class="btn small" id="themeBtn" title="Toggle light/dark">◐</button>
+    <button class="btn" id="pauseBtn">Pause</button>
+    <button class="btn primary" id="speedBtn">Speed &amp; bufferbloat test</button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#overview" data-tab="overview">Overview</a>
+    <a href="#history" data-tab="history">History</a>
+    <a href="#routes" data-tab="routes">Routes</a>
+    <a href="#speed" data-tab="speed">Speed test</a>
+    <a href="#events" data-tab="events">Events &amp; reports</a>
+    <a href="#settings" data-tab="settings">Settings</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <section id="hero" class="hero"><span class="dot pulse"></span><div><h1>Connecting to NetPulse…</h1><p>If this doesn't change, NetPulse isn't running.</p></div></section>
+  <div class="path" id="path"></div>
+
+  <main id="tab-overview">
+    <div class="cards" id="cards"></div>
+    <div id="groups"></div>
+  </main>
+
+  <main id="tab-history" class="hidden">
+    <div class="panel">
+      <div class="row">
+        <div class="seg" id="rangeSeg">
+          <button data-h="1">1 h</button><button data-h="6">6 h</button><button data-h="24">24 h</button><button data-h="168">7 days</button><button data-h="720">30 days</button>
+        </div>
+        <span class="mutedc" style="font-size:12.5px">Pick targets below. Lines = average latency, red bars = packet loss.</span>
+      </div>
+      <div class="chartbox"><canvas id="chart" height="340"></canvas><div class="tip" id="tip"></div></div>
+      <div class="tablewrap"><table id="histTable"></table></div>
+    </div>
+    <div class="panel"><div id="pickers"></div></div>
+  </main>
+
+  <main id="tab-routes" class="hidden">
+    <div class="panel">
+      <div class="row">
+        <select id="traceSel"></select>
+        <button class="btn primary" id="traceBtn">Run traceroute</button>
+        <span class="mutedc" style="font-size:12.5px">Routes are traced automatically every 30 min and whenever a problem starts. Each hop is probed 3 times.</span>
+      </div>
+    </div>
+    <div id="traces"></div>
+  </main>
+
+  <main id="tab-speed" class="hidden">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h3 style="margin:0">Speed &amp; bufferbloat</h3>
+          <div class="mutedc" style="font-size:12.5px;max-width:760px">Measures download/upload speed (Cloudflare) while pinging 1.1.1.1. <b>Bufferbloat</b> is how much your latency rises when the line is busy, which is what makes calls stutter and games lag while someone else downloads. It uses real data: roughly (speed × test time) per direction.</div>
+        </div>
+        <button class="btn primary" id="speedBtn2">Run test</button>
+      </div>
+      <div id="speedLive" style="margin-top:14px"></div>
+    </div>
+    <div id="speedResults"></div>
+  </main>
+
+  <main id="tab-events" class="hidden">
+    <div class="panel">
+      <div class="row">
+        <div class="seg" id="evSeg"><button data-f="all">All</button><button data-f="problems">Problems</button><button data-f="outage">Outages</button><button data-f="change">Changes &amp; routes</button></div>
+        <div class="spacer"></div>
+        <a class="btn" href="/report?days=7" target="_blank" rel="noopener">ISP report (7 days)</a>
+        <a class="btn" href="/report?days=30" target="_blank" rel="noopener">ISP report (30 days)</a>
+        <a class="btn" href="/api/export.csv?days=7">Export CSV</a>
+      </div>
+      <div id="events" style="margin-top:8px"></div>
+    </div>
+  </main>
+
+  <main id="tab-settings" class="hidden settings">
+    <div id="settingsBody"><div class="empty">Loading settings…</div></div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LEVEL_TXT = {ok:"Healthy", warn:"Degraded", bad:"Bad", down:"Down", unknown:"Waiting", off:"Off"};
+const PALETTE = ["#3b82f6","#10b981","#f59e0b","#ef4444","#8b5cf6","#06b6d4","#ec4899","#84cc16","#f97316","#14b8a6"];
+let S = null;            // latest /api/state
+let tab = "overview";
+let histHours = 1;
+let histSel = new Set(); // target ids
+let histData = [];
+let evFilter = "all";
+let cfg = null, cfgDirty = false;
+
+function toast(msg, ms=2600){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none", ms); }
+async function api(path, opts={}){
+  const o = Object.assign({headers:{}}, opts);
+  if (o.method && o.method !== "GET") o.headers["X-NetPulse"] = "1";
+  const r = await fetch(path, o);
+  if (!r.ok) throw new Error((await r.text()).trim() || r.statusText);
+  return r.headers.get("content-type")?.includes("json") ? r.json() : r.text();
+}
+function ms(v, d){ if (v == null || v < 0 || isNaN(v)) return "–"; if (v === 0) return "0 ms"; return (v < 10 ? v.toFixed(d ?? 1) : Math.round(v)) + " ms"; }
+function pct(v){ if (v == null) return "–"; return v === 0 ? "0%" : (v < 1 ? v.toFixed(1) : Math.round(v)) + "%"; }
+function ago(t){ const s = Math.round((Date.now()-t)/1000); if (s < 60) return s+"s ago"; if (s < 3600) return Math.round(s/60)+"m ago"; if (s < 86400) return Math.round(s/3600)+"h ago"; return Math.round(s/86400)+"d ago"; }
+function when(t){ const d = new Date(t); const today = new Date().toDateString() === d.toDateString(); return (today ? "" : d.toLocaleDateString([], {month:"short", day:"numeric"})+" ") + d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"}); }
+function dur(msv){ const s=Math.round(msv/1000); if (s<60) return s+"s"; if (s<3600) return Math.floor(s/60)+"m "+(s%60)+"s"; return Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m"; }
+function lossClass(l){ return l >= 5 ? "badc" : l >= 1 ? "warnc" : ""; }
+
+// ---------- theme ----------
+function applyTheme(t){ if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+try { applyTheme(localStorage.getItem("np-theme")); } catch(e){}
+$("#themeBtn").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  applyTheme(next); try { localStorage.setItem("np-theme", next); } catch(e){}
+  if (tab === "history") drawChart();
+};
+
+// ---------- tabs ----------
+function setTab(t){
+  if (!document.getElementById("tab-"+t)) t = "overview";
+  tab = t;
+  document.querySelectorAll("main").forEach(m => m.classList.toggle("hidden", m.id !== "tab-"+t));
+  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === t));
+  if (t === "history") loadHistory();
+  if (t === "routes") loadTraces();
+  if (t === "settings" && !cfgDirty) loadSettings();
+  render();
+}
+window.addEventListener("hashchange", () => setTab(location.hash.slice(1)));
+
+// ---------- polling ----------
+async function poll(){
+  try {
+    S = await api("/api/state");
+    render();
+  } catch(e) {
+    $("#hero").className = "hero down";
+    $("#hero").innerHTML = `<span class="dot down pulse"></span><div><h1>NetPulse is not responding</h1><p>The background app may have been closed. Start NetPulse again from the Start menu or its folder.</p></div>`;
+  }
+}
+let pollTimer = null;
+function schedule(){ clearInterval(pollTimer); pollTimer = setInterval(() => { if (!document.hidden) poll(); }, 2000); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+
+// ---------- rendering ----------
+function render(){
+  if (!S) return;
+  const d = S.diag;
+  $("#brandDot").setAttribute("fill", `var(--${d.level === "ok" ? "ok" : d.level === "warn" ? "warn" : (d.level === "bad" || d.level === "down") ? "bad" : "unknown"})`);
+  document.title = (d.level === "ok" ? "● " : d.level === "unknown" ? "" : "▲ ") + "NetPulse — " + d.headline;
+  const hero = $("#hero");
+  hero.className = "hero " + d.level;
+  hero.innerHTML = `<span class="dot ${d.level} pulse"></span><div style="min-width:0"><h1>${esc(d.headline)}</h1><p>${esc(d.detail)}</p>${(d.also||[]).length ? "<ul>"+d.also.map(a=>`<li>${esc(a)}</li>`).join("")+"</ul>" : ""}</div>`;
+  const n = S.net;
+  $("#netchip").innerHTML = n.name ? `<span>Network <b>${esc(n.name)}</b> <button class="edit" id="aliasBtn" title="Give this network a name, e.g. Office or Home">rename</button></span>
+     <span>· IP ${esc(n.publicIp || "–")}</span>${n.colo ? `<span>· Cloudflare edge <b>${esc(n.colo)}</b></span>` : ""}${n.asn ? `<span class="hide-sm">· AS${esc(n.asn)}</span>` : ""}` : `<span>Identifying network…</span>`;
+  const ab = $("#aliasBtn"); if (ab) ab.onclick = renameNetwork;
+  $("#pauseBtn").textContent = S.paused ? "Resume" : "Pause";
+  const sb = S.speed.running;
+  $("#speedBtn").disabled = sb; $("#speedBtn2").disabled = sb;
+  $("#speedBtn").textContent = sb ? "Testing… " + Math.round(S.speed.progress*100) + "%" : "Speed & bufferbloat test";
+  renderPath();
+  if (tab === "overview") { renderCards(); renderGroups(); }
+  if (tab === "speed") renderSpeed();
+  if (tab === "events") renderEvents();
+  if (tab === "routes") renderTraceSel();
+  if (tab === "history" && !$("#pickers").childElementCount) renderPickers();
+  if (tab === "settings" && cfg && $("#estimate")) $("#estimate").innerHTML = estimate();
+}
+
+function renderPath(){
+  const nodes = [];
+  const link = S.diag.link;
+  const a = S.adapter;
+  nodes.push({id:"link", name:"This PC", level: link.level, v: a.found ? (a.up ? (a.linkMbps >= 1000 ? (a.linkMbps/1000).toFixed(a.linkMbps%1000?1:0)+" Gbps" : Math.round(a.linkMbps)+" Mbps") : "Unplugged") : "–", s: a.found ? `${a.kind}${a.vpn ? " · VPN" : ""} · ${a.rxMbps.toFixed(1)}↓ ${a.txMbps.toFixed(1)}↑` : ""});
+  for (const g of S.groups) {
+    if (!g.enabled || !["lan","isp","edge","region"].includes(g.role)) continue;
+    const L = g.layer;
+    nodes.push({id:g.id, name: g.role === "lan" ? "Router" : g.name.replace(/ \(.*\)/, ""), level: L.level, v: L.avg ? ms(L.avg) : (L.level === "down" ? "Down" : "–"), s: L.count ? `loss ${pct(L.loss)} · jitter ${ms(L.jitter,1)}` : "waiting"});
+  }
+  $("#path").innerHTML = nodes.map((x,i) => (i ? `<div class="arrow">›</div>` : "") +
+    `<div class="node ${x.level}" data-g="${esc(x.id)}" title="${esc(LEVEL_TXT[x.level]||"")}"><div class="t"><span class="dot ${x.level}"></span>${esc(x.name)}</div><div class="v">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
+  $("#path").querySelectorAll(".node").forEach(el => el.onclick = () => {
+    if (tab !== "overview") { location.hash = "overview"; }
+    setTimeout(() => document.getElementById("g-"+el.dataset.g)?.scrollIntoView({behavior:"smooth", block:"start"}), 60);
+  });
+}
+
+function card(title, big, sub, level){
+  return `<div class="card"><h4>${level ? `<span class="dot ${level}"></span>` : ""}${esc(title)}</h4><div class="big">${big}</div><div class="sub">${sub}</div></div>`;
+}
+function renderCards(){
+  const a = S.adapter, n = S.net, o = S.outages, t = S.traffic;
+  const c = [];
+  c.push(card("Connection", a.found ? esc(`${a.kind} · ${a.up ? Math.round(a.linkMbps)+" Mbps link" : "disconnected"}`) : "No adapter",
+    a.found ? esc(`${a.name}${a.vpn ? " (VPN)" : ""} · ${a.ipv4?.[0] || ""} · router ${a.gateway || "–"}`) + `<br>Errors/min: <span class="${a.errPerMin >= 1 ? "warnc" : ""}">${a.errPerMin.toFixed(1)}</span> · now ${a.rxMbps.toFixed(1)}↓ / ${a.txMbps.toFixed(1)}↑ Mbps` : "",
+    S.diag.link.level));
+  c.push(card("Internet provider", esc(n.asName ? n.asName.split(",")[0] : (n.name || "–")),
+    esc(`Public IP ${n.publicIp || "–"}${n.asn ? " · AS"+n.asn : ""}${n.colo ? " · edge "+n.colo+(n.loc ? " ("+n.loc+")" : "") : ""}`) + (n.ispHop ? `<br>ISP first public hop ${esc(n.ispHop)}` : "")));
+  const outLevel = o.count24h ? "bad" : "ok";
+  c.push(card("Outages", `${o.count24h} today · ${o.count7d} in 7 days`, `Downtime: ${dur(o.downMs24h)} (24h), ${dur(o.downMs7d)} (7d)`, outLevel));
+  const nat = n.nat || {};
+  c.push(card("NAT (gaming / calls)", esc(nat.type || "checking…"), esc(nat.detail || "") + (nat.cgnat && nat.cgnat !== "unknown" ? `<br>Carrier-grade NAT: <b>${esc(nat.cgnat)}</b> ${nat.cgnatNote ? "— "+esc(nat.cgnatNote) : ""}` : ""),
+    nat.type ? (nat.type.startsWith("Symmetric") || nat.type.startsWith("UDP") ? "warn" : "ok") : ""));
+  c.push(card("IPv6", esc(n.ipv6 || "checking…"), esc(n.ipv6Note || ""), n.ipv6 === "broken" ? "bad" : n.ipv6 ? "ok" : ""));
+  c.push(card("Path MTU", n.mtu ? n.mtu + " bytes" : "checking…", esc(n.mtuNote || "Largest packet that passes unfragmented."), n.mtu && n.mtu < 1400 ? "warn" : n.mtu ? "ok" : ""));
+  c.push(card("DNS integrity", esc(n.dnsHijack || "checking…"), esc(n.dnsHijackNote || "Checks whether your DNS fakes answers for non-existent sites."), n.dnsHijack === "hijacking" ? "warn" : n.dnsHijack ? "ok" : ""));
+  c.push(card("NetPulse's own internet use", `≈ ${t.estMonthlyMB >= 1000 ? (t.estMonthlyMB/1000).toFixed(1)+" GB" : Math.round(t.estMonthlyMB)+" MB"}/month`,
+    `${(t.estBps/1000).toFixed(2)} KB/s average (router pings stay on your LAN; speed tests not included)<br>App memory: ${S.proc.sysMB.toFixed(0)} MB (heap ${S.proc.heapMB.toFixed(1)} MB) · ${S.proc.goroutines} tasks`));
+  $("#cards").innerHTML = c.join("");
+}
+
+function spark(points, w=150, h=30){
+  if (!points || !points.length) return "";
+  const vals = points.map(p => p[0]).filter(v => v != null);
+  const max = Math.max(1, ...vals) * 1.15, min = 0;
+  const step = w / (points.length - 1 || 1);
+  let d = "", pen = false;
+  points.forEach((p,i) => {
+    if (p[0] == null) { pen = false; return; }
+    const x = (i*step).toFixed(1), y = (h - 3 - (p[0]-min)/(max-min)*(h-6)).toFixed(1);
+    d += (pen ? "L" : "M") + x + " " + y + " "; pen = true;
+  });
+  const loss = points.map((p,i) => p[1] > 0 ? `<rect x="${(i*step-1).toFixed(1)}" y="${(h - Math.max(3, p[1]*h)).toFixed(1)}" width="2.4" height="${Math.max(3,p[1]*h).toFixed(1)}" fill="var(--bad)"/>` : "").join("");
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${loss}<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+}
+
+function renderGroups(){
+  const html = [];
+  for (const g of S.groups) {
+    if (!g.targets || !g.targets.length) continue;
+    const L = g.layer;
+    const lvl = g.enabled ? L.level : "off";
+    html.push(`<div class="group" id="g-${esc(g.id)}"><div class="ghead"><span class="dot ${lvl}"></span><h3>${esc(g.name)}</h3>
+      <span class="badge ${lvl}">${LEVEL_TXT[lvl] || lvl}</span><span class="meta">every ${g.intervalSec}s</span>
+      ${g.enabled && L.summary && L.level !== "ok" || (L.summary||"").includes("degraded") ? `<div class="sum">${esc(L.summary)}</div>` : ""}</div>
+      <div class="tablewrap"><table><thead><tr><th></th><th>Target</th><th class="num">Now</th><th class="num">Avg</th><th class="num hide-sm">p95</th><th class="num">Jitter</th><th class="num">Loss</th><th class="num hide-sm">Normal</th><th class="num hide-sm">Last hour</th><th>Last 10 min</th><th class="hide-sm">Detail</th><th></th></tr></thead><tbody>`);
+    for (const t of g.targets) {
+      const s = t.stats, off = t.status === "off" || !g.enabled;
+      const now = s.n ? (s.last < 0 ? `<span class="badc">lost</span>` : ms(s.last)) : "–";
+      html.push(`<tr class="trow ${off ? "off" : ""}" data-id="${esc(t.id)}"><td><span class="dot ${off ? "off" : t.status}" title="${esc(LEVEL_TXT[t.status]||t.status)}"></span></td>
+        <td><div>${esc(t.name)}${t.auto ? ` <span class="badge" title="Added automatically">auto</span>` : ""}</div><div class="host">${esc(t.method.toUpperCase())} ${esc(t.method === "http" ? t.host : t.host + (t.port ? ":"+t.port : ""))}${t.ip && t.ip !== t.host ? " · "+esc(t.ip) : ""}</div></td>
+        <td class="num">${now}</td><td class="num">${s.n ? ms(s.avg) : "–"}</td><td class="num hide-sm">${s.n ? ms(s.p95) : "–"}</td>
+        <td class="num">${t.method === "icmp" && s.n ? ms(s.jitter) : "–"}</td><td class="num ${lossClass(s.loss)}">${s.n ? pct(s.loss) : "–"}</td>
+        <td class="num hide-sm mutedc">${t.baseline ? ms(t.baseline) : "–"}</td>
+        <td class="num hide-sm">${t.hour.avg ? ms(t.hour.avg) + ` <span class="${lossClass(t.hour.loss)}">${pct(t.hour.loss)}</span>` : "–"}</td>
+        <td>${off ? "" : spark(t.spark)}</td><td class="hide-sm"><div class="detail" title="${esc(t.detail)}">${esc(t.detail)}</div></td>
+        <td>${t.method !== "dns" && !off ? `<button class="btn small" data-trace="${esc(t.id)}" title="Trace the route to this target">Trace</button>` : ""}</td></tr>`);
+    }
+    html.push(`</tbody></table></div></div>`);
+  }
+  $("#groups").innerHTML = html.join("");
+  $("#groups").querySelectorAll("tr.trow").forEach(tr => tr.onclick = (ev) => {
+    if (ev.target.closest("button")) return;
+    histSel = new Set([tr.dataset.id]); $("#pickers").innerHTML = ""; location.hash = "history";
+  });
+  $("#groups").querySelectorAll("button[data-trace]").forEach(b => b.onclick = () => runTrace(b.dataset.trace));
+}
+
+async function renameNetwork(){
+  const name = prompt(`Name for this network (${S.net.key} — ${S.net.asName || ""}).\nExamples: Office, Home. Leave empty to reset.`, S.net.name);
+  if (name === null) return;
+  try { await api("/api/network/alias", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({name})}); toast("Network renamed"); setTimeout(poll, 1500); }
+  catch(e){ toast("Could not rename: " + e.message); }
+}
+
+$("#pauseBtn").onclick = async () => { await api("/api/pause?on=" + (S && S.paused ? "0" : "1"), {method:"POST"}); poll(); };
+async function startSpeed(){ try { const r = await api("/api/speedtest", {method:"POST"}); toast(r.started ? "Speed test started" : "A test is already running"); location.hash = "speed"; poll(); } catch(e){ toast(e.message); } }
+$("#speedBtn").onclick = startSpeed; $("#speedBtn2").onclick = startSpeed;
+
+// ---------- history ----------
+function allTargets(){ const out = []; if (!S) return out; for (const g of S.groups) for (const t of g.targets) out.push({...t, group: g.name, gid: g.id}); return out; }
+function colorFor(id){ const ids = [...histSel]; return PALETTE[Math.max(0, ids.indexOf(id)) % PALETTE.length]; }
+function renderPickers(){
+  if (!S) return;
+  if (!histSel.size) { for (const g of S.groups) { const t = g.targets.find(t => t.status !== "off"); if (t && ["lan","edge","region"].includes(g.role) && histSel.size < 5) histSel.add(t.id); } }
+  const html = [];
+  for (const g of S.groups) {
+    if (!g.targets.length) continue;
+    html.push(`<div style="margin:8px 0 4px;font-weight:600;font-size:13px">${esc(g.name)}</div><div class="chips">` +
+      g.targets.map(t => `<span class="chip ${histSel.has(t.id) ? "on" : ""}" data-id="${esc(t.id)}">${histSel.has(t.id) ? `<i style="background:${colorFor(t.id)}"></i>` : ""}${esc(t.name)}</span>`).join("") + `</div>`);
+  }
+  $("#pickers").innerHTML = html.join("");
+  $("#pickers").querySelectorAll(".chip").forEach(c => c.onclick = () => {
+    const id = c.dataset.id;
+    if (histSel.has(id)) histSel.delete(id); else if (histSel.size < 10) histSel.add(id); else { toast("Up to 10 targets at once"); return; }
+    renderPickers(); loadHistory();
+  });
+}
+document.querySelectorAll("#rangeSeg button").forEach(b => b.onclick = () => { histHours = +b.dataset.h; loadHistory(); });
+async function loadHistory(){
+  document.querySelectorAll("#rangeSeg button").forEach(b => b.classList.toggle("on", +b.dataset.h === histHours));
+  if (!S) { setTimeout(loadHistory, 500); return; }
+  if (!$("#pickers").childElementCount) renderPickers();
+  if (!histSel.size) { histData = []; drawChart(); return; }
+  try { histData = await api(`/api/history?hours=${histHours}&targets=${encodeURIComponent([...histSel].join(","))}`); } catch(e) { histData = []; }
+  drawChart();
+  const rows = histData.map(s => {
+    const pts = s.points.filter(p => p[1] >= 0);
+    const avg = pts.length ? pts.reduce((a,p) => a+p[1], 0)/pts.length : null;
+    const worst = pts.length ? Math.max(...pts.map(p => p[2])) : null;
+    const loss = s.points.length ? s.points.reduce((a,p) => a+p[3], 0)/s.points.length : null;
+    const lossy = s.points.filter(p => p[3] > 0).length;
+    return `<tr><td><span class="dot" style="background:${colorFor(s.id)}"></span></td><td>${esc(s.name)}</td><td class="num">${ms(avg)}</td><td class="num">${ms(worst)}</td><td class="num ${lossClass(loss||0)}">${loss == null ? "–" : pct(loss)}</td><td class="num">${lossy}</td></tr>`;
+  });
+  $("#histTable").innerHTML = rows.length ? `<thead><tr><th></th><th>Target</th><th class="num">Average</th><th class="num">Worst p95</th><th class="num">Loss</th><th class="num">Periods with loss</th></tr></thead><tbody>${rows.join("")}</tbody>` : "";
+}
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function drawChart(){
+  const cv = $("#chart"); const ctx = cv.getContext("2d");
+  const dpr = window.devicePixelRatio || 1; const W = cv.clientWidth, H = 340;
+  cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  const padL = 52, padR = 12, padT = 12, padB = 46, lossH = 34;
+  const plotH = H - padT - padB - lossH - 8;
+  const series = histData.filter(s => s.points.length);
+  ctx.font = "12px Segoe UI, system-ui, sans-serif"; ctx.fillStyle = cssVar("--muted");
+  if (!series.length) { ctx.fillText(histSel.size ? "No data in this range yet — NetPulse stores one point per minute." : "Pick a target below.", padL, padT+20); cv._geom = null; return; }
+  let t0 = Infinity, t1 = -Infinity, vmax = 1;
+  for (const s of series) for (const p of s.points) { t0 = Math.min(t0, p[0]); t1 = Math.max(t1, p[0]); if (p[1] >= 0) vmax = Math.max(vmax, p[1]); }
+  t0 = Math.min(t0, Date.now() - histHours*3600e3); t1 = Math.max(t1, Date.now());
+  vmax = niceMax(vmax*1.1);
+  const x = t => padL + (t - t0)/(t1 - t0) * (W - padL - padR);
+  const y = v => padT + plotH - v/vmax*plotH;
+  ctx.strokeStyle = cssVar("--line"); ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const v = vmax*i/4, yy = Math.round(y(v))+.5; ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W-padR, yy); ctx.stroke(); ctx.fillText(Math.round(v)+" ms", 4, yy+4); }
+  const lossTop = padT + plotH + 8;
+  ctx.fillText("loss", 4, lossTop + lossH/2 + 4);
+  ctx.beginPath(); ctx.moveTo(padL, lossTop+lossH+.5); ctx.lineTo(W-padR, lossTop+lossH+.5); ctx.stroke();
+  const ticks = 6;
+  for (let i = 0; i <= ticks; i++) {
+    const t = t0 + (t1-t0)*i/ticks, d = new Date(t);
+    const label = histHours > 24 ? d.toLocaleDateString([], {month:"short", day:"numeric"}) + " " + d.toLocaleTimeString([], {hour:"2-digit"}) : d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    const tw = ctx.measureText(label).width;
+    ctx.fillText(label, Math.min(W - padR - tw, Math.max(padL, x(t) - tw/2)), H - 12);
+  }
+  const bw = Math.max(2, (W-padL-padR) / Math.max(1, (t1-t0)/ (series[0].points.length > 1 ? (series[0].points[1][0]-series[0].points[0][0]) : 60000)) - 1);
+  ctx.fillStyle = cssVar("--bad");
+  for (const s of series) for (const p of s.points) if (p[3] > 0) { const hh = Math.max(2, Math.min(1, p[3]/20) * lossH); ctx.globalAlpha = .75; ctx.fillRect(x(p[0]) - bw/2, lossTop + lossH - hh, bw, hh); }
+  ctx.globalAlpha = 1;
+  for (const s of series) {
+    ctx.strokeStyle = colorFor(s.id); ctx.lineWidth = 1.7; ctx.lineJoin = "round"; ctx.beginPath();
+    let pen = false, prevT = null;
+    const gapMs = (series[0].points.length > 1 ? (s.points[1]?.[0] - s.points[0][0]) : 60000) * 3 || 180000;
+    for (const p of s.points) {
+      if (p[1] < 0 || (prevT !== null && p[0] - prevT > gapMs)) pen = false;
+      if (p[1] >= 0) { if (pen) ctx.lineTo(x(p[0]), y(p[1])); else ctx.moveTo(x(p[0]), y(p[1])); pen = true; }
+      prevT = p[0];
+    }
+    ctx.stroke();
+  }
+  cv._geom = {x, t0, t1, padL, padR, W, series};
+}
+function niceMax(v){ const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1,2,2.5,5,10]) if (m*p >= v) return m*p; return 10*p; }
+$("#chart").addEventListener("mousemove", ev => {
+  const cv = $("#chart"), g = cv._geom, tip = $("#tip");
+  if (!g) { tip.style.display = "none"; return; }
+  const r = cv.getBoundingClientRect(); const mx = ev.clientX - r.left;
+  const t = g.t0 + (mx - g.padL)/(g.W - g.padL - g.padR) * (g.t1 - g.t0);
+  const rows = [];
+  for (const s of g.series) {
+    let best = null; for (const p of s.points) if (!best || Math.abs(p[0]-t) < Math.abs(best[0]-t)) best = p;
+    if (best && Math.abs(best[0]-t) < (g.t1-g.t0)/40) rows.push({s, p: best});
+  }
+  if (!rows.length) { tip.style.display = "none"; return; }
+  tip.innerHTML = `<div style="font-weight:600;margin-bottom:3px">${esc(new Date(rows[0].p[0]).toLocaleString())}</div>` + rows.map(({s,p}) => `<div><span class="dot" style="background:${colorFor(s.id)};width:8px;height:8px"></span> ${esc(s.name)}: <b>${ms(p[1])}</b> · p95 ${ms(p[2])} · <span class="${lossClass(p[3])}">loss ${pct(p[3])}</span></div>`).join("");
+  tip.style.display = "block";
+  const left = Math.min(mx + 14, r.width - tip.offsetWidth - 4);
+  tip.style.left = Math.max(0, left) + "px"; tip.style.top = (ev.clientY - r.top + 12) + "px";
+});
+$("#chart").addEventListener("mouseleave", () => $("#tip").style.display = "none");
+window.addEventListener("resize", () => { if (tab === "history") drawChart(); });
+
+// ---------- routes ----------
+let traces = {};
+function renderTraceSel(){
+  const sel = $("#traceSel"); if (sel.options.length) return;
+  sel.innerHTML = allTargets().filter(t => t.method !== "dns").map(t => `<option value="${esc(t.id)}">${esc(t.group)} — ${esc(t.name)}</option>`).join("");
+  const def = allTargets().find(t => t.gid === "sg"); if (def) sel.value = def.id;
+}
+async function runTrace(id){
+  try { await api("/api/trace?target=" + encodeURIComponent(id), {method:"POST"}); toast("Tracing route… results in a few seconds"); location.hash = "routes"; setTimeout(loadTraces, 4000); setTimeout(loadTraces, 9000); setTimeout(loadTraces, 16000); }
+  catch(e){ toast(e.message); }
+}
+$("#traceBtn").onclick = () => runTrace($("#traceSel").value);
+async function loadTraces(){
+  try { traces = await api("/api/trace"); } catch(e) { return; }
+  const list = Object.values(traces).filter(p => p && p.current).sort((a,b) => b.current.at - a.current.at);
+  if (!list.length) { $("#traces").innerHTML = `<div class="panel empty">No traceroutes yet. The first automatic run starts about 90 seconds after launch, or run one above.</div>`; return; }
+  $("#traces").innerHTML = list.map(p => {
+    const c = p.current, prev = p.previous;
+    const changed = prev && prev.asPath && c.asPath && prev.asPath.join(">") !== c.asPath.join(">");
+    return `<div class="panel"><div class="row" style="justify-content:space-between"><div><b>${esc(c.targetName)}</b> <span class="mutedc">→ ${esc(c.dest)} · ${esc(ago(c.at))} · ${esc(c.reason)}${c.reached ? "" : " · <span class='badc'>destination not reached</span>"}</span></div>
+      <button class="btn small" data-trace="${esc(c.targetId)}">Trace again</button></div>
+      <div style="margin-top:6px">${esc(c.summary)}</div>
+      <div class="aspath">${(c.asPath||[]).map((a,i) => (i ? "<b class='mutedc'>→</b>" : "") + `<span>${esc(a)}</span>`).join("")}</div>
+      ${changed ? `<div class="warnc" style="font-size:12.5px">Path changed since the previous trace (${esc(ago(prev.at))}): was ${esc(prev.asPath.join(" → "))}</div>` : ""}
+      <div class="tablewrap"><table><thead><tr><th>#</th><th>Address</th><th class="hide-sm">Name</th><th>Network</th><th class="num">Loss</th><th class="num">Avg</th><th class="num hide-sm">Best</th><th class="num hide-sm">Worst</th></tr></thead><tbody>
+      ${c.hops.map(h => `<tr><td>${h.ttl}</td><td>${h.ip ? esc(h.ip) : "<span class='mutedc'>* no reply</span>"}</td><td class="hide-sm mutedc">${esc(h.host)}</td><td>${h.asn ? "AS"+esc(h.asn)+" "+esc((h.asName||"").split(",")[0]) : (h.ip ? "<span class='mutedc'>private</span>" : "")} ${h.cc ? `<span class="badge">${esc(h.cc)}</span>` : ""}</td>
+        <td class="num ${h.ip ? lossClass(h.loss) : "mutedc"}">${h.ip ? pct(h.loss) : "–"}</td><td class="num">${h.recv ? ms(h.avg) : "–"}</td><td class="num hide-sm">${h.recv ? ms(h.best) : "–"}</td><td class="num hide-sm">${h.recv ? ms(h.worst) : "–"}</td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="mutedc" style="font-size:12px;margin-top:6px">Loss on a middle hop that doesn't continue to later hops is just that router ignoring pings, not real loss.</div></div>`;
+  }).join("");
+  $("#traces").querySelectorAll("button[data-trace]").forEach(b => b.onclick = () => runTrace(b.dataset.trace));
+}
+
+// ---------- speed ----------
+function renderSpeed(){
+  const sp = S.speed;
+  $("#speedLive").innerHTML = sp.running ? `<div class="row" style="gap:18px"><div style="flex:1;min-width:220px"><div class="progress"><div style="width:${Math.round(sp.progress*100)}%"></div></div><div class="mutedc" style="margin-top:6px">${esc(sp.phase)}…</div></div>
+     <div><div class="mutedc" style="font-size:12px">Throughput</div><div class="big" style="font-size:22px;font-weight:650">${sp.liveMbps.toFixed(1)} Mbps</div></div>
+     <div><div class="mutedc" style="font-size:12px">Latency to 1.1.1.1</div><div style="font-size:22px;font-weight:650">${ms(sp.liveMs)}</div></div></div>` : "";
+  const h = sp.history || [];
+  if (!h.length) { $("#speedResults").innerHTML = `<div class="panel empty">No tests yet.</div>`; return; }
+  const r = h[0];
+  const gcls = {"A+":"okc","A":"okc","B":"warnc","C":"warnc","D":"badc","F":"badc"}[r.grade] || "";
+  $("#speedResults").innerHTML = (r.error ? `<div class="panel badc">Last test failed: ${esc(r.error)}</div>` : `<div class="cards">
+    ${card("Download", r.downMbps.toFixed(1) + " Mbps", "Cloudflare, " + esc(r.network || ""))}
+    ${card("Upload", r.upMbps.toFixed(1) + " Mbps", "")}
+    ${card("Latency idle → loaded", `${ms(r.idleMs)} → ${ms(Math.max(r.downLoadedMs, r.upLoadedMs))}`, `while downloading ${ms(r.downLoadedMs)}, uploading ${ms(r.upLoadedMs)}`)}
+    <div class="card"><h4>Bufferbloat grade</h4><div class="grade ${gcls}">${esc(r.grade)}</div><div class="sub">+${Math.round(r.bloatMs)} ms under load. A/A+ is great for calls and gaming; C or worse means lag whenever the line is busy (fix: enable SQM/QoS on the router).</div></div></div>`) +
+    `<div class="panel"><h3 style="margin:0 0 6px;font-size:14px">History</h3><div class="tablewrap"><table><thead><tr><th>When</th><th>Network</th><th class="num">Down</th><th class="num">Up</th><th class="num">Idle</th><th class="num">Loaded</th><th>Grade</th><th class="num hide-sm">Data</th><th class="hide-sm">Trigger</th></tr></thead><tbody>
+    ${h.map(r => `<tr><td>${esc(when(r.at))}</td><td>${esc(r.network)}</td><td class="num">${r.error ? "<span class='badc'>failed</span>" : r.downMbps.toFixed(1)}</td><td class="num">${r.error ? "" : r.upMbps.toFixed(1)}</td><td class="num">${ms(r.idleMs)}</td><td class="num">${ms(Math.max(r.downLoadedMs||0, r.upLoadedMs||0))}</td><td>${esc(r.grade || "")}</td><td class="num hide-sm">${Math.round(r.dataMB)} MB</td><td class="hide-sm mutedc">${esc(r.trigger)}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+}
+
+// ---------- events ----------
+document.querySelectorAll("#evSeg button").forEach(b => b.onclick = () => { evFilter = b.dataset.f; renderEvents(); });
+function renderEvents(){
+  document.querySelectorAll("#evSeg button").forEach(b => b.classList.toggle("on", b.dataset.f === evFilter));
+  const f = { all: () => true, problems: e => ["issue","recovered","outage","outage-end"].includes(e.kind), outage: e => e.kind.startsWith("outage"), change: e => ["change","route","trace"].includes(e.kind) }[evFilter];
+  const list = S.events.filter(f);
+  $("#events").innerHTML = list.length ? list.map(e => `<div class="ev"><div class="when">${esc(when(e.t))}</div><span class="dot ${e.level === "info" ? "" : e.level}" style="margin-top:5px"></span><div style="min-width:0"><div class="ttl">${esc(e.title)}${e.durMs ? ` <span class="mutedc" style="font-weight:400">(${dur(e.durMs)})</span>` : ""}</div>${e.detail ? `<div class="det">${esc(e.detail)}</div>` : ""}${e.network ? `<div class="mutedc" style="font-size:11.5px">${esc(e.network)}</div>` : ""}</div></div>`).join("") : `<div class="empty">Nothing here yet — good news.</div>`;
+}
+
+// ---------- settings ----------
+async function loadSettings(){
+  try { cfg = await api("/api/config"); cfgDirty = false; renderSettings(); } catch(e) { $("#settingsBody").innerHTML = `<div class="panel badc">${esc(e.message)}</div>`; }
+}
+function sw(path, label, help){ return `<div class="field"><label>${esc(label)}${help ? `<small>${esc(help)}</small>` : ""}</label><span class="switch"><input type="checkbox" data-p="${path}" ${get(path) ? "checked" : ""}><span></span></span></div>`; }
+function num(path, label, help, min, max, step){ return `<div class="field"><label>${esc(label)}${help ? `<small>${esc(help)}</small>` : ""}</label><input type="number" data-p="${path}" value="${esc(get(path))}" min="${min}" max="${max}" step="${step||1}"></div>`; }
+function txt(path, label, help, type){ return `<div class="field"><label>${esc(label)}${help ? `<small>${esc(help)}</small>` : ""}</label><input type="${type||"text"}" data-p="${path}" value="${esc(get(path))}"></div>`; }
+function get(path){ return path.split(".").reduce((o,k) => o?.[k], cfg); }
+function setp(path, v){ const ks = path.split("."); let o = cfg; for (const k of ks.slice(0,-1)) o = o[k]; o[ks.at(-1)] = v; }
+function estimate(){
+  let bps = 0; const pb = {icmp:156, tcp:406, dns:200, http:7000};
+  const gm = Object.fromEntries(cfg.groups.map(g => [g.id, g]));
+  let n = 0;
+  for (const t of cfg.targets) { const g = gm[t.group]; if (g && g.enabled && t.enabled) { if (g.role !== "lan") bps += (pb[t.method]||100) / g.intervalSec; n++; } }
+  if (S) for (const g of S.groups) for (const t of g.targets) if (t.auto && gm[g.id]?.enabled) { if (gm[g.id].role !== "lan") bps += (pb[t.method]||100) / gm[g.id].intervalSec; n++; }
+  if (cfg.checks.traceroute.enabled) bps += 8*30*3*120 / (cfg.checks.traceroute.intervalMin*60);
+  const mb = bps*86400*30/1e6;
+  return `${n} active targets · internet data ≈ <b>${mb >= 1000 ? (mb/1000).toFixed(1)+" GB" : Math.round(mb)+" MB"}/month</b> (${(bps/1000).toFixed(2)} KB/s)`;
+}
+function renderSettings(){
+  const C = cfg;
+  const groupOpts = id => C.groups.map(g => `<option value="${esc(g.id)}" ${g.id === id ? "selected" : ""}>${esc(g.name)}</option>`).join("");
+  const methodOpts = m => ["icmp","tcp","dns","http"].map(x => `<option value="${x}" ${x === m ? "selected" : ""}>${x.toUpperCase()}</option>`).join("");
+  const targetsByGroup = C.groups.map(g => {
+    const ts = C.targets.map((t,i) => ({t,i})).filter(x => x.t.group === g.id);
+    return `<div style="margin-top:14px"><div class="row"><b>${esc(g.name)}</b><span class="mutedc" style="font-size:12px">${ts.length} targets</span><div class="spacer"></div><button class="btn small" data-add="${esc(g.id)}">+ Add target</button></div>
+      ${ts.length ? `<div class="tablewrap"><table class="ttable"><thead><tr><th>On</th><th>Name</th><th>Method</th><th>Host / URL</th><th>Port</th><th class="hide-sm">Expect</th><th>Group</th><th></th></tr></thead><tbody>
+      ${ts.map(({t,i}) => `<tr><td><span class="switch"><input type="checkbox" data-t="${i}" data-k="enabled" ${t.enabled ? "checked" : ""}><span></span></span></td>
+        <td><input type="text" data-t="${i}" data-k="name" value="${esc(t.name)}"></td>
+        <td><select data-t="${i}" data-k="method">${methodOpts(t.method)}</select></td>
+        <td><input type="text" data-t="${i}" data-k="host" value="${esc(t.host)}" style="min-width:220px"></td>
+        <td><input type="number" data-t="${i}" data-k="port" value="${t.port || ""}" style="width:72px" ${t.method === "tcp" ? "" : "disabled"}></td>
+        <td class="hide-sm"><input type="number" data-t="${i}" data-k="expect" value="${t.expect || ""}" style="width:64px" ${t.method === "http" ? "" : "disabled"}></td>
+        <td><select data-t="${i}" data-k="group">${groupOpts(t.group)}</select></td>
+        <td><button class="btn small danger" data-del="${i}" title="Remove">✕</button></td></tr>`).join("")}</tbody></table></div>` : ""}</div>`;
+  }).join("");
+  $("#settingsBody").innerHTML = `
+  <div class="panel"><h3>General</h3><div class="form">
+    ${sw("startWithWindows","Start with Windows","Runs quietly in the tray after sign-in")}
+    ${sw("openDashboardOnStart","Open dashboard when NetPulse starts")}
+    ${num("dashboardPort","Dashboard port","Takes effect after restarting NetPulse",1024,65535)}
+    ${num("retentionDays","Keep history (days)","Per-minute data; ~2–4 MB per day",1,3650)}
+  </div></div>
+
+  <div class="panel"><div class="row" style="justify-content:space-between"><h3>Notifications</h3><button class="btn small" id="testNotify">Send test notification</button></div><p class="help">Windows notifications for problems that last longer than the "problem must persist" time below. Only the most upstream problem notifies (an outage won't also spam every region).</p><div class="form">
+    ${sw("notify.enabled","Notifications on")}
+    ${sw("notify.onOutage","Internet outages")}
+    ${sw("notify.onLocal","Cable / router problems")}
+    ${sw("notify.onIsp","ISP, DNS and website problems")}
+    ${sw("notify.onRegions","International routes (India, SG, EU, US…)")}
+    ${sw("notify.onServices","Individual services & game servers")}
+    ${sw("notify.onChanges","Changes (IP, network, routes, link speed)")}
+    ${sw("notify.onRecovery","Also notify when things recover")}
+    ${num("notify.cooldownMin","Don't repeat the same alert within (min)","",0,1440)}
+    ${sw("notify.quietHours","Quiet hours","Events are still logged")}
+    ${txt("notify.quietStart","Quiet from","", "time")}
+    ${txt("notify.quietEnd","Quiet until","", "time")}
+  </div></div>
+
+  <div class="panel"><h3>Checks</h3><div class="form">
+    ${sw("checks.adapter","Ethernet adapter (link, speed, errors)","Local only — no network traffic")}
+    ${sw("checks.autoGateway","Ping your router automatically")}
+    ${sw("checks.autoIspHop","Find and ping your ISP's first public router")}
+    ${sw("checks.autoSystemDns","Test the DNS servers your PC uses")}
+    ${sw("checks.publicIP.enabled","Public IP / ISP / Cloudflare edge")} ${num("checks.publicIP.intervalMin","  …every (min)","",1,1440)}
+    ${sw("checks.nat.enabled","NAT type (STUN)")} ${num("checks.nat.intervalMin","  …every (min)","",1,1440)}
+    ${sw("checks.mtu.enabled","Path MTU")} ${num("checks.mtu.intervalMin","  …every (min)","",1,1440)}
+    ${sw("checks.ipv6.enabled","IPv6 health")} ${num("checks.ipv6.intervalMin","  …every (min)","",1,1440)}
+    ${sw("checks.dnsHijack.enabled","DNS hijacking / NXDOMAIN redirect")} ${num("checks.dnsHijack.intervalMin","  …every (min)","",1,1440)}
+    ${sw("checks.traceroute.enabled","Scheduled traceroutes (detect route changes)")} ${num("checks.traceroute.intervalMin","  …every (min)","",5,1440)}
+    ${sw("checks.traceroute.onAnomaly","Traceroute automatically when a problem starts")}
+    ${sw("checks.steamUpdate","Keep Steam game-server addresses up to date")}
+    ${sw("checks.speedTest.scheduled","Scheduled speed & bufferbloat test","Uses real bandwidth each run")} ${num("checks.speedTest.intervalHours","  …every (hours)","",1,168)}
+    ${num("checks.speedTest.durationSec","Speed test length per direction (s)","",3,30)}
+    ${num("checks.speedTest.streams","Parallel streams","",1,16)}
+  </div></div>
+
+  <div class="panel"><h3>Sensitivity</h3><p class="help">"Normal" latency is learned per target and per network (office/home). A target is degraded when its average exceeds normal × factor + extra.</p><div class="form">
+    ${num("thresholds.windowSec","Evaluation window (s)","Recent period each status is computed over",10,600)}
+    ${num("thresholds.persistSec","Problem must persist (s)","Before an alert is raised",0,3600)}
+    ${num("thresholds.clearSec","Healthy for (s) before 'recovered'","",5,3600)}
+    ${num("thresholds.lossWarn","Packet loss: warn at (%)","",0,100,0.1)}
+    ${num("thresholds.lossBad","Packet loss: bad at (%)","",0,100,0.1)}
+    ${num("thresholds.jitterWarn","Jitter: warn at (ms)","",1,1000)}
+    ${num("thresholds.jitterBad","Jitter: bad at (ms)","",1,1000)}
+    ${num("thresholds.latFactorWarn","Latency warn: × normal","",1,20,0.1)}
+    ${num("thresholds.latAddWarnMs","Latency warn: + ms","",0,2000)}
+    ${num("thresholds.latFactorBad","Latency bad: × normal","",1,50,0.1)}
+    ${num("thresholds.latAddBadMs","Latency bad: + ms","",0,5000)}
+  </div></div>
+
+  <div class="panel"><h3>Groups &amp; probe intervals</h3><p class="help">Shorter intervals catch brief glitches sooner but use a little more data.</p>
+    <div class="tablewrap"><table class="ttable"><thead><tr><th>On</th><th>Group</th><th>Every (seconds)</th></tr></thead><tbody>
+    ${C.groups.map((g,i) => `<tr><td><span class="switch"><input type="checkbox" data-g="${i}" data-k="enabled" ${g.enabled ? "checked" : ""}><span></span></span></td><td><input type="text" data-g="${i}" data-k="name" value="${esc(g.name)}"></td><td><input type="number" data-g="${i}" data-k="intervalSec" value="${g.intervalSec}" min="0.5" step="0.5" style="width:90px"></td></tr>`).join("")}
+    </tbody></table></div></div>
+
+  <div class="panel"><h3>Targets</h3><p class="help">ICMP = ping. TCP = time to open a connection (works where ping is blocked; give a port). DNS = query a DNS server (host = server IP). HTTP = fetch a URL and time it (set the expected status, e.g. 204 or 200). Router, ISP hop and your DNS servers are added automatically.</p>
+    ${targetsByGroup}</div>
+
+  <div class="savebar"><span id="estimate" class="mutedc">${estimate()}</span><div class="spacer"></div>
+    <button class="btn" id="resetBtn">Reset to defaults</button><button class="btn" id="revertBtn">Discard changes</button><button class="btn primary" id="saveBtn">Save settings</button></div>`;
+  const body = $("#settingsBody");
+  const dirty = () => { cfgDirty = true; $("#estimate").innerHTML = estimate(); $("#saveBtn").textContent = "Save settings •"; };
+  body.querySelectorAll("input[data-p]").forEach(el => el.onchange = () => { setp(el.dataset.p, el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.value); dirty(); });
+  body.querySelectorAll("[data-t]").forEach(el => el.onchange = () => {
+    const t = C.targets[+el.dataset.t], k = el.dataset.k;
+    t[k] = el.type === "checkbox" ? el.checked : el.type === "number" ? (el.value === "" ? 0 : +el.value) : el.value;
+    if (k === "method") { if (t.method === "tcp" && !t.port) t.port = 443; if (t.method === "http" && !t.expect) t.expect = 200; if (t.method === "dns") t.port = 53; }
+    dirty(); if (k === "method" || k === "group") renderSettings();
+  });
+  body.querySelectorAll("[data-g]").forEach(el => el.onchange = () => { const g = C.groups[+el.dataset.g]; g[el.dataset.k] = el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.value; dirty(); });
+  body.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { const t = C.targets[+b.dataset.del]; if (!confirm(`Remove "${t.name}"?`)) return; C.targets.splice(+b.dataset.del, 1); dirty(); renderSettings(); });
+  body.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+    const g = C.groups.find(g => g.id === b.dataset.add);
+    const method = {dns:"dns", web:"http", services:"tcp"}[g.id] || "icmp";
+    C.targets.push({id: "u-" + Date.now().toString(36), name: "New target", group: g.id, method, host: method === "http" ? "https://" : "", port: method === "tcp" ? 443 : 0, expect: method === "http" ? 200 : 0, enabled: true});
+    dirty(); renderSettings();
+  });
+  $("#saveBtn").onclick = saveSettings;
+  $("#testNotify").onclick = async () => { try { await api("/api/notify-test", {method:"POST"}); toast("Sent — look at the bottom-right of your screen"); } catch(e){ toast(e.message); } };
+  $("#revertBtn").onclick = () => { cfgDirty = false; loadSettings(); };
+  $("#resetBtn").onclick = async () => { if (!confirm("Reset all settings and targets to the defaults? (History is kept.)")) return; const d = await api("/api/defaults"); d.networkAliases = cfg.networkAliases; cfg = d; cfgDirty = true; renderSettings(); toast("Defaults loaded — press Save to apply"); };
+  if (cfgDirty) $("#saveBtn").textContent = "Save settings •";
+}
+async function saveSettings(){
+  try {
+    cfg = await api("/api/config", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(cfg)});
+    cfgDirty = false; renderSettings(); toast("Saved — applied immediately"); $("#pickers").innerHTML = ""; $("#traceSel").innerHTML = ""; poll();
+  } catch(e) { toast("Not saved: " + e.message, 5000); }
+}
+window.addEventListener("beforeunload", e => { if (cfgDirty) { e.preventDefault(); e.returnValue = ""; } });
+
+// ---------- boot ----------
+setTab(location.hash.slice(1) || "overview");
+poll(); schedule();
+</script>
+</body>
+</html>

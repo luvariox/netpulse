@@ -1,0 +1,16 @@
+# Build output (publish binaries via GitHub Releases instead)
+*.exe
+*.exe~
+dist/
+
+# Runtime data: contains your public IP, network names, traceroutes and local paths
+data/
+*.broken-*
+config.json.tmp
+.netpulse-write-test
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

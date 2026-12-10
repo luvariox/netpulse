@@ -1,0 +1,618 @@
+{
+  "version": 1,
+  "dashboardPort": 8642,
+  "openDashboardOnStart": false,
+  "startWithWindows": false,
+  "retentionDays": 30,
+  "notify": {
+    "enabled": true,
+    "onRecovery": true,
+    "onOutage": true,
+    "onLocal": true,
+    "onIsp": true,
+    "onRegions": true,
+    "onServices": false,
+    "onChanges": true,
+    "quietHours": false,
+    "quietStart": "23:30",
+    "quietEnd": "07:30",
+    "cooldownMin": 10
+  },
+  "thresholds": {
+    "windowSec": 60,
+    "lossWarn": 1,
+    "lossBad": 5,
+    "jitterWarn": 20,
+    "jitterBad": 50,
+    "latFactorWarn": 1.5,
+    "latAddWarnMs": 20,
+    "latFactorBad": 2.5,
+    "latAddBadMs": 60,
+    "persistSec": 20,
+    "clearSec": 60
+  },
+  "checks": {
+    "adapter": true,
+    "publicIP": {
+      "enabled": true,
+      "intervalMin": 5
+    },
+    "nat": {
+      "enabled": true,
+      "intervalMin": 30
+    },
+    "mtu": {
+      "enabled": true,
+      "intervalMin": 60
+    },
+    "ipv6": {
+      "enabled": true,
+      "intervalMin": 10
+    },
+    "dnsHijack": {
+      "enabled": true,
+      "intervalMin": 30
+    },
+    "traceroute": {
+      "enabled": true,
+      "intervalMin": 30,
+      "onAnomaly": true
+    },
+    "autoGateway": true,
+    "autoIspHop": true,
+    "autoSystemDns": true,
+    "steamUpdate": true,
+    "speedTest": {
+      "scheduled": false,
+      "intervalHours": 6,
+      "durationSec": 8,
+      "streams": 4
+    }
+  },
+  "groups": [
+    {
+      "id": "lan",
+      "name": "Your router (LAN)",
+      "role": "lan",
+      "enabled": true,
+      "intervalSec": 1
+    },
+    {
+      "id": "isp",
+      "name": "ISP \u0026 Bangladesh",
+      "role": "isp",
+      "enabled": true,
+      "intervalSec": 3
+    },
+    {
+      "id": "edge",
+      "name": "Nearest edges (CDN/DNS)",
+      "role": "edge",
+      "enabled": true,
+      "intervalSec": 3
+    },
+    {
+      "id": "dns",
+      "name": "DNS resolvers",
+      "role": "dns",
+      "enabled": true,
+      "intervalSec": 30
+    },
+    {
+      "id": "web",
+      "name": "Web checks (HTTPS)",
+      "role": "web",
+      "enabled": true,
+      "intervalSec": 300
+    },
+    {
+      "id": "india",
+      "name": "India",
+      "role": "region",
+      "enabled": true,
+      "intervalSec": 5
+    },
+    {
+      "id": "sg",
+      "name": "Singapore",
+      "role": "region",
+      "enabled": true,
+      "intervalSec": 5
+    },
+    {
+      "id": "asia",
+      "name": "East Asia",
+      "role": "region",
+      "enabled": true,
+      "intervalSec": 10
+    },
+    {
+      "id": "eu",
+      "name": "Europe",
+      "role": "region",
+      "enabled": true,
+      "intervalSec": 5
+    },
+    {
+      "id": "us",
+      "name": "United States",
+      "role": "region",
+      "enabled": true,
+      "intervalSec": 5
+    },
+    {
+      "id": "services",
+      "name": "Work \u0026 streaming services",
+      "role": "service",
+      "enabled": true,
+      "intervalSec": 60
+    },
+    {
+      "id": "games",
+      "name": "Game servers",
+      "role": "game",
+      "enabled": true,
+      "intervalSec": 20
+    }
+  ],
+  "targets": [
+    {
+      "id": "bd-amber",
+      "name": "Amber IT speedtest (BD)",
+      "group": "isp",
+      "method": "icmp",
+      "host": "speedtest.amberit.com.bd",
+      "enabled": true
+    },
+    {
+      "id": "bd-dot",
+      "name": "DOT Internet speedtest (BD)",
+      "group": "isp",
+      "method": "icmp",
+      "host": "speedtest.dotinternetbd.com",
+      "enabled": true
+    },
+    {
+      "id": "edge-cf",
+      "name": "Cloudflare 1.1.1.1",
+      "group": "edge",
+      "method": "icmp",
+      "host": "1.1.1.1",
+      "enabled": true
+    },
+    {
+      "id": "edge-google",
+      "name": "Google 8.8.8.8",
+      "group": "edge",
+      "method": "icmp",
+      "host": "8.8.8.8",
+      "enabled": true
+    },
+    {
+      "id": "edge-quad9",
+      "name": "Quad9 9.9.9.9",
+      "group": "edge",
+      "method": "icmp",
+      "host": "9.9.9.9",
+      "enabled": true
+    },
+    {
+      "id": "dns-cf",
+      "name": "Cloudflare DNS",
+      "group": "dns",
+      "method": "dns",
+      "host": "1.1.1.1",
+      "port": 53,
+      "enabled": true
+    },
+    {
+      "id": "dns-google",
+      "name": "Google DNS",
+      "group": "dns",
+      "method": "dns",
+      "host": "8.8.8.8",
+      "port": 53,
+      "enabled": true
+    },
+    {
+      "id": "dns-quad9",
+      "name": "Quad9 DNS",
+      "group": "dns",
+      "method": "dns",
+      "host": "9.9.9.9",
+      "port": 53,
+      "enabled": true
+    },
+    {
+      "id": "web-google",
+      "name": "Google (HTTPS)",
+      "group": "web",
+      "method": "http",
+      "host": "https://www.google.com/generate_204",
+      "expect": 204,
+      "enabled": true
+    },
+    {
+      "id": "web-youtube",
+      "name": "YouTube (HTTPS)",
+      "group": "web",
+      "method": "http",
+      "host": "https://www.youtube.com/generate_204",
+      "expect": 204,
+      "enabled": true
+    },
+    {
+      "id": "web-cf",
+      "name": "Cloudflare (HTTPS)",
+      "group": "web",
+      "method": "http",
+      "host": "https://www.cloudflare.com/cdn-cgi/trace",
+      "expect": 200,
+      "enabled": true
+    },
+    {
+      "id": "web-captive",
+      "name": "Captive portal / hijack check (HTTP)",
+      "group": "web",
+      "method": "http",
+      "host": "http://connectivitycheck.gstatic.com/generate_204",
+      "expect": 204,
+      "enabled": true
+    },
+    {
+      "id": "in-bom",
+      "name": "Mumbai (Vultr)",
+      "group": "india",
+      "method": "icmp",
+      "host": "bom-in-ping.vultr.com",
+      "enabled": true
+    },
+    {
+      "id": "in-del",
+      "name": "Delhi (Vultr)",
+      "group": "india",
+      "method": "icmp",
+      "host": "del-in-ping.vultr.com",
+      "enabled": true
+    },
+    {
+      "id": "in-blr",
+      "name": "Bangalore (Vultr)",
+      "group": "india",
+      "method": "icmp",
+      "host": "blr-in-ping.vultr.com",
+      "enabled": false
+    },
+    {
+      "id": "in-aws",
+      "name": "AWS Mumbai ap-south-1",
+      "group": "india",
+      "method": "tcp",
+      "host": "dynamodb.ap-south-1.amazonaws.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "sg-vultr",
+      "name": "Singapore (Vultr)",
+      "group": "sg",
+      "method": "icmp",
+      "host": "sgp-ping.vultr.com",
+      "enabled": true
+    },
+    {
+      "id": "sg-hetzner",
+      "name": "Singapore (Hetzner)",
+      "group": "sg",
+      "method": "icmp",
+      "host": "sin-speed.hetzner.com",
+      "enabled": true
+    },
+    {
+      "id": "sg-aws",
+      "name": "AWS Singapore ap-southeast-1",
+      "group": "sg",
+      "method": "tcp",
+      "host": "dynamodb.ap-southeast-1.amazonaws.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "jp-vultr",
+      "name": "Tokyo (Vultr)",
+      "group": "asia",
+      "method": "icmp",
+      "host": "hnd-jp-ping.vultr.com",
+      "enabled": true
+    },
+    {
+      "id": "jp-aws",
+      "name": "AWS Tokyo ap-northeast-1",
+      "group": "asia",
+      "method": "tcp",
+      "host": "dynamodb.ap-northeast-1.amazonaws.com",
+      "port": 443,
+      "enabled": false
+    },
+    {
+      "id": "eu-fra",
+      "name": "Frankfurt (Vultr)",
+      "group": "eu",
+      "method": "icmp",
+      "host": "fra-de-ping.vultr.com",
+      "enabled": true
+    },
+    {
+      "id": "eu-lon",
+      "name": "London (Vultr)",
+      "group": "eu",
+      "method": "icmp",
+      "host": "lon-gb-ping.vultr.com",
+      "enabled": true
+    },
+    {
+      "id": "eu-hetzner",
+      "name": "Falkenstein (Hetzner)",
+      "group": "eu",
+      "method": "icmp",
+      "host": "fsn1-speed.hetzner.com",
+      "enabled": true
+    },
+    {
+      "id": "eu-ams",
+      "name": "Amsterdam (Vultr)",
+      "group": "eu",
+      "method": "icmp",
+      "host": "ams-nl-ping.vultr.com",
+      "enabled": false
+    },
+    {
+      "id": "eu-ovh",
+      "name": "Roubaix (OVH)",
+      "group": "eu",
+      "method": "icmp",
+      "host": "proof.ovh.net",
+      "enabled": false
+    },
+    {
+      "id": "eu-aws",
+      "name": "AWS Frankfurt eu-central-1",
+      "group": "eu",
+      "method": "tcp",
+      "host": "dynamodb.eu-central-1.amazonaws.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "us-nj",
+      "name": "New Jersey (Vultr)",
+      "group": "us",
+      "method": "icmp",
+      "host": "nj-us-ping.vultr.com",
+      "enabled": true
+    },
+    {
+      "id": "us-sjc",
+      "name": "Silicon Valley (Vultr)",
+      "group": "us",
+      "method": "icmp",
+      "host": "sjo-ca-us-ping.vultr.com",
+      "enabled": true
+    },
+    {
+      "id": "us-ash",
+      "name": "Ashburn (Hetzner)",
+      "group": "us",
+      "method": "icmp",
+      "host": "ash-speed.hetzner.com",
+      "enabled": true
+    },
+    {
+      "id": "us-chi",
+      "name": "Chicago (Vultr)",
+      "group": "us",
+      "method": "icmp",
+      "host": "il-us-ping.vultr.com",
+      "enabled": false
+    },
+    {
+      "id": "us-aws",
+      "name": "AWS Virginia us-east-1",
+      "group": "us",
+      "method": "tcp",
+      "host": "dynamodb.us-east-1.amazonaws.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "svc-google",
+      "name": "Google",
+      "group": "services",
+      "method": "tcp",
+      "host": "www.google.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "svc-youtube",
+      "name": "YouTube",
+      "group": "services",
+      "method": "tcp",
+      "host": "www.youtube.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "svc-facebook",
+      "name": "Facebook",
+      "group": "services",
+      "method": "tcp",
+      "host": "www.facebook.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "svc-whatsapp",
+      "name": "WhatsApp",
+      "group": "services",
+      "method": "tcp",
+      "host": "web.whatsapp.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "svc-m365",
+      "name": "Microsoft 365 / Outlook",
+      "group": "services",
+      "method": "tcp",
+      "host": "outlook.office365.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "svc-teams",
+      "name": "Microsoft Teams",
+      "group": "services",
+      "method": "tcp",
+      "host": "teams.microsoft.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "svc-zoom",
+      "name": "Zoom",
+      "group": "services",
+      "method": "tcp",
+      "host": "zoom.us",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "svc-meet",
+      "name": "Google Meet",
+      "group": "services",
+      "method": "tcp",
+      "host": "meet.google.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "svc-github",
+      "name": "GitHub",
+      "group": "services",
+      "method": "tcp",
+      "host": "github.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "svc-discord",
+      "name": "Discord",
+      "group": "services",
+      "method": "tcp",
+      "host": "discord.com",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "svc-ytlive",
+      "name": "YouTube Live ingest (RTMP)",
+      "group": "services",
+      "method": "tcp",
+      "host": "a.rtmp.youtube.com",
+      "port": 1935,
+      "enabled": true
+    },
+    {
+      "id": "svc-twitch",
+      "name": "Twitch ingest",
+      "group": "services",
+      "method": "tcp",
+      "host": "ingest.global-contribute.live-video.net",
+      "port": 443,
+      "enabled": true
+    },
+    {
+      "id": "svc-netflix",
+      "name": "Netflix",
+      "group": "services",
+      "method": "tcp",
+      "host": "www.netflix.com",
+      "port": 443,
+      "enabled": false
+    },
+    {
+      "id": "svc-slack",
+      "name": "Slack",
+      "group": "services",
+      "method": "tcp",
+      "host": "slack.com",
+      "port": 443,
+      "enabled": false
+    },
+    {
+      "id": "game-steam-sgp",
+      "name": "Steam (CS2/Dota 2) Singapore",
+      "group": "games",
+      "method": "icmp",
+      "host": "103.10.124.116",
+      "enabled": true,
+      "steamPop": "sgp"
+    },
+    {
+      "id": "game-steam-bom",
+      "name": "Steam (CS2/Dota 2) Mumbai",
+      "group": "games",
+      "method": "icmp",
+      "host": "155.133.224.20",
+      "enabled": true,
+      "steamPop": "bom2"
+    },
+    {
+      "id": "game-steam-maa",
+      "name": "Steam (CS2/Dota 2) Chennai",
+      "group": "games",
+      "method": "icmp",
+      "host": "155.133.225.18",
+      "enabled": true,
+      "steamPop": "maa2"
+    },
+    {
+      "id": "game-steam-hkg",
+      "name": "Steam (CS2/Dota 2) Hong Kong",
+      "group": "games",
+      "method": "icmp",
+      "host": "103.28.54.163",
+      "enabled": true,
+      "steamPop": "hkg"
+    },
+    {
+      "id": "game-steam-dxb",
+      "name": "Steam (CS2/Dota 2) Dubai",
+      "group": "games",
+      "method": "icmp",
+      "host": "185.25.183.163",
+      "enabled": false,
+      "steamPop": "dxb"
+    },
+    {
+      "id": "game-steam-fra",
+      "name": "Steam (CS2/Dota 2) Frankfurt",
+      "group": "games",
+      "method": "icmp",
+      "host": "155.133.226.68",
+      "enabled": false,
+      "steamPop": "fra"
+    },
+    {
+      "id": "game-aws-sg",
+      "name": "AWS Singapore game region (PUBG, Fortnite, Apex…)",
+      "group": "games",
+      "method": "tcp",
+      "host": "dynamodb.ap-southeast-1.amazonaws.com",
+      "port": 443,
+      "enabled": false
+    }
+  ],
+  "networkAliases": {}
+}
